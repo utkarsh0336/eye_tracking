@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rust Eye Tracking Project Documentation</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+    :root {
+      --bg: #f5f8ef;
+      --paper: #fbfcf7;
+      --ink: #11221c;
+      --muted: #4d635a;
+      --line: #c7d7ce;
+      --accent: #1f8f78;
+      --accent-2: #e98a34;
+      --accent-soft: #dff3ed;
+      --mono: "IBM Plex Mono", "Menlo", "Consolas", monospace;
+      --sans: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+      --radius: 18px;
+      --shadow: 0 14px 36px rgba(17, 34, 28, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% -10%, #d8efe8 0, transparent 42%),
+        radial-gradient(circle at 100% 0, #ffe5cc 0, transparent 34%),
+        linear-gradient(180deg, #f5f8ef, #f1f6ec 55%, #eef4e8);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.25;
+      background-image:
+        linear-gradient(to right, rgba(17, 34, 28, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 34, 28, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(to bottom, black 10%, transparent 90%);
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 22px 80px;
+      display: grid;
+      gap: 22px;
+      grid-template-columns: 280px 1fr;
+    }
+
+    .hero {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #162e26 0%, #1f8f78 62%, #2ea787 100%);
+      color: #ecfff8;
+      border-radius: calc(var(--radius) + 6px);
+      box-shadow: var(--shadow);
+      padding: 32px clamp(20px, 4vw, 44px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      right: -110px;
+      top: -130px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.26), transparent 68%);
+    }
+
+    .kicker {
+      display: inline-block;
+      margin: 0 0 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.18);
+      color: #f8fffb;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      line-height: 1.14;
+      font-size: clamp(1.8rem, 3.8vw, 3.1rem);
+      max-width: 850px;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 820px;
+      color: #d6fff2;
+      font-size: clamp(1rem, 1.8vw, 1.08rem);
+    }
+
+    .toc {
+      align-self: start;
+      position: sticky;
+      top: 18px;
+      background: rgba(251, 252, 247, 0.95);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+
+    .toc h2 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #2d4b40;
+    }
+
+    .toc ol {
+      margin: 0;
+      padding-left: 16px;
+      display: grid;
+      gap: 8px;
+      font-size: 0.93rem;
+    }
+
+    .toc a {
+      color: #255648;
+      text-decoration: none;
+    }
+
+    .toc a:hover {
+      color: #0f7f68;
+      text-decoration: underline;
+    }
+
+    .content {
+      display: grid;
+      gap: 18px;
+    }
+
+    section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 2.4vw, 28px);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      letter-spacing: 0.01em;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 1.03rem;
+      color: #1f4a3e;
+    }
+
+    p {
+      margin: 0 0 10px;
+      color: #21372f;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 13px;
+      background: linear-gradient(180deg, #fcfdf9, #f6fbf7);
+    }
+
+    .card strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #1f4c40;
+    }
+
+    .flow {
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .flow-step {
+      position: relative;
+      border: 1px solid #bad7cb;
+      background: #f1faf7;
+      border-radius: 12px;
+      padding: 12px 12px 12px 14px;
+      padding-left: 38px;
+    }
+
+    .flow-step::before {
+      content: attr(data-step);
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f6fffc;
+      background: #177560;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      border: 1px solid #c8d8ce;
+      padding: 10px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #edf7f3;
+      color: #20473c;
+      font-weight: 700;
+    }
+
+    pre, code {
+      font-family: var(--mono);
+    }
+
+    pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      border: 1px solid #cad9d1;
+      border-radius: 12px;
+      overflow-x: auto;
+      background: #f5faf7;
+      color: #16342b;
+      font-size: 0.88rem;
+    }
+
+    code {
+      background: #eaf4f0;
+      border: 1px solid #ccddd4;
+      border-radius: 6px;
+      padding: 1px 5px;
+      font-size: 0.88em;
+    }
+
+    .note {
+      margin-top: 12px;
+      border-left: 4px solid var(--accent-2);
+      background: #fff6ee;
+      color: #5f3a16;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: reveal 0.55s ease forwards;
+    }
+
+    .content section:nth-child(1) { animation-delay: 0.04s; }
+    .content section:nth-child(2) { animation-delay: 0.09s; }
+    .content section:nth-child(3) { animation-delay: 0.14s; }
+    .content section:nth-child(4) { animation-delay: 0.19s; }
+    .content section:nth-child(5) { animation-delay: 0.24s; }
+    .content section:nth-child(6) { animation-delay: 0.29s; }
+    .content section:nth-child(7) { animation-delay: 0.34s; }
+    .content section:nth-child(8) { animation-delay: 0.39s; }
+    .content section:nth-child(9) { animation-delay: 0.44s; }
+    .content section:nth-child(10) { animation-delay: 0.49s; }
+
+    @keyframes reveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+      .toc {
+        position: static;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero reveal">
+      <span class="kicker">Project Documentation</span>
+      <h1>Rust Face Landmark Tracking with MediaPipe-First Fallback</h1>
+      <p>
+        This document explains the complete architecture and implementation flow of your
+        eye-tracking project in Rust. The runtime now attempts MediaPipe Face Landmarker through
+        Rust FFI first, and if that backend fails, it automatically falls back to the Rust OpenCV
+        DNN path. It covers backend selection, 468-landmark inference, 62-point feature extraction,
+        JSON publishing, and troubleshooting.
+      </p>
+    </header>
+
+    <aside class="toc reveal">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#overview">Project Overview</a></li>
+        <li><a href="#stack">Tech Stack</a></li>
+        <li><a href="#assets">Required Assets</a></li>
+        <li><a href="#pipeline">Runtime Pipeline</a></li>
+        <li><a href="#schema">Feature Payload Schema</a></li>
+        <li><a href="#config">Environment Configuration</a></li>
+        <li><a href="#run">Build & Run</a></li>
+        <li><a href="#design">Design Decisions</a></li>
+        <li><a href="#status">Current Status</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+      </ol>
+    </aside>
+
+    <main class="content">
+      <section id="overview" class="reveal">
+        <h2>1. Project Overview</h2>
+        <p>
+          You implemented a real-time facial landmark pipeline fully in Rust with dual backends:
+          MediaPipe C API (via Rust FFI) as the primary backend and OpenCV DNN as the automatic
+          fallback backend. Both output exactly 62 predefined facial features out of the full
+          468-landmark representation.
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <strong>Goal</strong>
+            Track facial geometry in real time and export a compact 62-feature signal for your downstream server.
+          </div>
+          <div class="card">
+            <strong>Current Output</strong>
+            Local preview + structured JSON stream (stdout and optional HTTP POST), independent of backend.
+          </div>
+        </div>
+      </section>
+
+      <section id="stack" class="reveal">
+        <h2>2. Tech Stack (Rust-Only)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Implementation</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Language</td>
+              <td><code>Rust</code> (edition 2024)</td>
+              <td>Single-language execution, compile-time safety, predictable runtime behavior.</td>
+            </tr>
+            <tr>
+              <td>Primary Landmark Backend</td>
+              <td>MediaPipe C API (<code>libmediapipe.dylib</code>) loaded by <code>libloading</code></td>
+              <td>Face Landmarker task execution from Rust without Python runtime.</td>
+            </tr>
+            <tr>
+              <td>Fallback Landmark Backend</td>
+              <td><code>opencv</code> crate (<code>highgui</code>, <code>videoio</code>, <code>imgproc</code>, <code>objdetect</code>, <code>dnn</code>)</td>
+              <td>Camera I/O, face detection, TFLite inference, rendering when MediaPipe backend is unavailable.</td>
+            </tr>
+            <tr>
+              <td>Error Handling</td>
+              <td><code>anyhow</code></td>
+              <td>Context-rich error propagation and startup checks.</td>
+            </tr>
+            <tr>
+              <td>Networking</td>
+              <td>Rust stdlib (<code>TcpStream</code>)</td>
+              <td>Optional low-overhead HTTP POST of feature JSON (plain <code>http://</code>).</td>
+            </tr>
+            <tr>
+              <td>Serialization</td>
+              <td>Manual JSON string builder</td>
+              <td>Zero extra dependency for payload formatting.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="assets" class="reveal">
+        <h2>3. Required Assets</h2>
+        <p>The binary can run in two modes. Keep these assets available:</p>
+        <div class="grid-2">
+          <div class="card">
+            <strong>MediaPipe Task Model</strong>
+            <code>models/face_landmarker.task</code> (or set <code>EYE_TRACKING_FACE_LANDMARKER_MODEL</code>)
+          </div>
+          <div class="card">
+            <strong>MediaPipe C Library</strong>
+            <code>libmediapipe.dylib</code> (auto-discovered or set <code>MEDIAPIPE_LIB_PATH</code>)
+          </div>
+          <div class="card">
+            <strong>Fallback Detector</strong>
+            <code>haarcascade_frontalface_default.xml</code> (root or <code>models/</code>)
+          </div>
+          <div class="card">
+            <strong>Fallback Landmark Model</strong>
+            <code>face_landmark.tflite</code> (root or <code>models/</code>)
+          </div>
+        </div>
+        <div class="note">
+          MediaPipe Python scripts are not required for runtime. The Rust binary talks to MediaPipe
+          through the C API directly.
+        </div>
+      </section>
+
+      <section id="pipeline" class="reveal">
+        <h2>4. Runtime Pipeline</h2>
+        <p>High-level execution flow in the Rust binary:</p>
+        <div class="flow">
+          <div class="flow-step" data-step="1">
+            Load runtime configuration and backend selection from environment variables.
+          </div>
+          <div class="flow-step" data-step="2">
+            If backend is <code>opencv</code>, start fallback pipeline directly.
+          </div>
+          <div class="flow-step" data-step="3">
+            Otherwise attempt MediaPipe backend: load <code>libmediapipe.dylib</code>, load <code>.task</code> model, create Face Landmarker.
+          </div>
+          <div class="flow-step" data-step="4">
+            If MediaPipe init fails and backend is not strict, automatically switch to OpenCV fallback backend.
+          </div>
+          <div class="flow-step" data-step="5">
+            Open camera stream (AVFoundation on macOS with fallback to CAP_ANY), then read frames.
+          </div>
+          <div class="flow-step" data-step="6">
+            Run per-frame landmark inference (MediaPipe image mode, or OpenCV DNN fallback path).
+          </div>
+          <div class="flow-step" data-step="7">
+            Extract fixed 62 IDs, compose JSON payload, emit to stdout and optional HTTP endpoint.
+          </div>
+          <div class="flow-step" data-step="8">
+            Draw 62 points in preview window and exit on <code>Esc</code>.
+          </div>
+        </div>
+
+        <h3>Key Implementation Details</h3>
+        <ul>
+          <li>MediaPipe backend is implemented directly in Rust through FFI bindings and C-compatible structs.</li>
+          <li>Fallback keeps the app operational even when MediaPipe runtime initialization fails.</li>
+          <li>OpenCV fallback uses largest-face strategy to avoid unstable multi-face switching.</li>
+          <li>All emitted feature payloads have the same schema regardless of backend.</li>
+        </ul>
+      </section>
+
+      <section id="schema" class="reveal">
+        <h2>5. Feature Payload Schema</h2>
+        <p>
+          Each publish event carries frame metadata and exactly 62 selected features. Landmarks contain normalized
+          values plus pixel coordinates to support both model-space and render-space consumers.
+        </p>
+        <pre>{
+  "frame_id": 128,
+  "timestamp_ms": 1772734406123,
+  "detected": true,
+  "image_width": 1280,
+  "image_height": 720,
+  "landmark_count": 468,
+  "feature_count": 62,
+  "features": [
+    { "id": 33, "x": 0.421284, "y": 0.389102, "z": -0.023141, "px": 538, "py": 280 },
+    { "id": 160, "x": 0.431120, "y": 0.365004, "z": -0.021906, "px": 551, "py": 263 }
+  ]
+}</pre>
+        <p class="muted">
+          If a face is not detected, <code>detected=false</code>, <code>landmark_count=0</code>,
+          and <code>features</code> are emitted with <code>null</code> coordinates.
+        </p>
+      </section>
+
+      <section id="config" class="reveal">
+        <h2>6. Environment Configuration</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>EYE_TRACKING_BACKEND</code></td>
+              <td><code>mediapipe</code></td>
+              <td>
+                Backend mode:
+                <code>mediapipe</code> (try MediaPipe then fallback),
+                <code>mediapipe_strict</code> (MediaPipe only),
+                <code>opencv</code> (force fallback path).
+              </td>
+            </tr>
+            <tr>
+              <td><code>EYE_TRACKING_FACE_LANDMARKER_MODEL</code></td>
+              <td>unset</td>
+              <td>Absolute path to <code>face_landmarker.task</code> if not in default locations.</td>
+            </tr>
+            <tr>
+              <td><code>MEDIAPIPE_LIB_PATH</code></td>
+              <td>unset</td>
+              <td>Absolute path to <code>libmediapipe.dylib</code> if auto-discovery does not find it.</td>
+            </tr>
+            <tr>
+              <td><code>EYE_TRACKING_MEDIAPIPE_DELEGATE</code></td>
+              <td><code>auto</code></td>
+              <td>
+                MediaPipe delegate selection:
+                <code>cpu</code>, <code>gpu</code>, <code>auto</code> (tries CPU then GPU),
+                or a raw integer value for advanced testing.
+              </td>
+            </tr>
+            <tr>
+              <td><code>EYE_TRACKING_CAMERA_INDEX</code></td>
+              <td><code>0</code></td>
+              <td>Camera device index used by OpenCV.</td>
+            </tr>
+            <tr>
+              <td><code>EYE_TRACKING_FEATURES_STDOUT</code></td>
+              <td><code>1</code></td>
+              <td>Print JSON payload to terminal output.</td>
+            </tr>
+            <tr>
+              <td><code>EYE_TRACKING_FEATURES_SERVER_URL</code></td>
+              <td>unset</td>
+              <td>Optional HTTP endpoint for POST (<code>http://host:port/path</code>).</td>
+            </tr>
+            <tr>
+              <td><code>EYE_TRACKING_FEATURES_SEND_EVERY_N</code></td>
+              <td><code>1</code></td>
+              <td>Emit every Nth frame to control bandwidth and CPU load.</td>
+            </tr>
+            <tr>
+              <td><code>EYE_TRACKING_FEATURES_HTTP_TIMEOUT_MS</code></td>
+              <td><code>250</code></td>
+              <td>TCP write/read timeout for outbound HTTP POST.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="muted">
+          Library discovery order is: <code>MEDIAPIPE_LIB_PATH</code> override, project-local <code>.venv</code>,
+          then detected <code>~/.pyenv</code> installs.
+        </p>
+
+        <h3>Example Commands</h3>
+        <pre># Default: try MediaPipe first, then fallback automatically
+cargo run
+
+# Strict MediaPipe only (no fallback)
+EYE_TRACKING_BACKEND=mediapipe_strict cargo run
+
+# Force CPU delegate during MediaPipe startup attempts
+EYE_TRACKING_MEDIAPIPE_DELEGATE=cpu cargo run
+
+# Force OpenCV fallback backend
+EYE_TRACKING_BACKEND=opencv cargo run</pre>
+      </section>
+
+      <section id="run" class="reveal">
+        <h2>7. Build and Run</h2>
+        <pre># from eye_tracking/
+cargo build -j1
+cargo run -j1</pre>
+        <p>
+          During execution, a preview window appears. Press <code>Esc</code> to stop.
+        </p>
+      </section>
+
+      <section id="design" class="reveal">
+        <h2>8. Design Decisions and Tradeoffs</h2>
+        <h3>Why MediaPipe-first with OpenCV fallback?</h3>
+        <p>
+          This gives you the closest path to your requested MediaPipe implementation in pure Rust while still
+          guaranteeing a usable runtime when platform-specific MediaPipe initialization fails.
+        </p>
+
+        <h3>Why keep Haar Cascade + Landmark TFLite fallback?</h3>
+        <p>
+          It is locally available and stable for real-time desktop usage, so your pipeline does not block on
+          MediaPipe GPU/runtime issues.
+        </p>
+
+        <h3>Why manual HTTP + JSON?</h3>
+        <p>
+          It avoids additional crates and works in constrained environments. If you later need HTTPS, retries,
+          or richer protocol behavior, move to <code>reqwest</code> + <code>serde_json</code>.
+        </p>
+
+        <h3>Expected quality boundaries</h3>
+        <ul>
+          <li>MediaPipe backend quality depends on successful runtime initialization on the host OS/graphics stack.</li>
+          <li>OpenCV fallback accuracy is bounded by Haar cascade quality and lighting conditions.</li>
+          <li>The 62 points are a selected subset from 468 and optimized for downstream compactness.</li>
+        </ul>
+      </section>
+
+      <section id="status" class="reveal">
+        <h2>9. Current Status (March 2026)</h2>
+        <p>
+          The Rust MediaPipe backend is implemented and compiles, but on this machine it currently fails at
+          Face Landmarker creation with:
+          <code>Service "kGpuService"... Could not create an NSOpenGLPixelFormat</code>.
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <strong>What Works</strong>
+            Rust build succeeds, backend selection works, 62-feature JSON output works, and OpenCV fallback runs when enabled.
+          </div>
+          <div class="card">
+            <strong>What Is Blocked</strong>
+            MediaPipe runtime initialization in strict mode on this macOS environment due to OpenGL/GPU service creation failure.
+          </div>
+        </div>
+        <div class="note">
+          Operational recommendation: use default mode (<code>EYE_TRACKING_BACKEND=mediapipe</code>) for automatic fallback
+          or force <code>EYE_TRACKING_BACKEND=opencv</code> for stable execution.
+        </div>
+      </section>
+
+      <section id="troubleshooting" class="reveal">
+        <h2>10. Troubleshooting Guide</h2>
+        <h3>MediaPipe backend fails with kGpuService / NSOpenGL error</h3>
+        <p>
+          This indicates a runtime graphics context issue in MediaPipe on macOS. Use:
+          <code>EYE_TRACKING_BACKEND=opencv</code> for immediate operation, or default mode to allow automatic fallback.
+        </p>
+
+        <h3>Camera cannot open on macOS</h3>
+        <p>
+          Grant camera permission to the app hosting the terminal (Terminal / VS Code / iTerm) in:
+          <code>System Settings &gt; Privacy &amp; Security &gt; Camera</code>.
+        </p>
+
+        <h3>No face detected frequently</h3>
+        <ul>
+          <li>Increase room lighting and keep face frontal.</li>
+          <li>Reduce camera-to-face distance.</li>
+          <li>Verify Haar cascade file path is valid.</li>
+        </ul>
+
+        <h3>Server POST errors</h3>
+        <ul>
+          <li>Current implementation supports <code>http://</code>, not <code>https://</code>.</li>
+          <li>Confirm host/port/path and increase <code>EYE_TRACKING_FEATURES_HTTP_TIMEOUT_MS</code>.</li>
+        </ul>
+
+        <h3>Landmarks look offset</h3>
+        <p>
+          Check ROI scale assumptions and model variant. The current decoding logic auto-scales between normalized and
+          192-space outputs, but model-specific tuning can improve precision.
+        </p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

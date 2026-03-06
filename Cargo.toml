@@ -1,0 +1,12 @@
+[package]
+name = "eye_tracking"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+libloading = "0.8"
+opencv = { version = "0.98.1", default-features = false, features = ["clang-runtime", "highgui", "videoio", "imgproc", "objdetect", "dnn"] }
+
+[profile.dev]
+debug = 0
